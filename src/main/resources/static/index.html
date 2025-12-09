@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujo Hexagonal - Guardar Hábito</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0e0e0e;
+            color: #fff;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.8em;
+            color: #7cd97c;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ccc;
+            margin-bottom: 50px;
+            font-size: 1.2em;
+        }
+
+        .diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+        }
+
+        .box {
+            padding: 25px 30px;
+            border-radius: 10px;
+            text-align: center;
+            width: 260px;
+            font-size: 1.2em;
+            line-height: 1.4;
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .note {
+            font-size: 0.75em;
+            color: #ffe7e7;
+            margin-top: 10px;
+            opacity: 0.85;
+        }
+
+        .infra {
+            background: #e95fcb;
+        }
+
+        .domain {
+            background: #d06955;
+        }
+
+        .app {
+            background: #5a6bff;
+        }
+
+        .arrow-down {
+            font-size: 2.5em;
+            margin: -15px 0 -15px;
+            animation: pulse 2s infinite;
+        }
+
+        .arrow-right, .arrow-left {
+            font-size: 2.5em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .sql-icon {
+            font-size: 3em;
+        }
+
+        .explanation {
+            max-width: 900px;
+            margin: 60px auto 0;
+            line-height: 1.7;
+            font-size: 1.25em;
+            color: #ddd;
+            text-align: center;
+        }
+
+        .highlight {
+            color: #7cd97c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>El flujo completo Hexagonal</h1>
+<p class="subtitle">Guardar un hábito — Camino de ida y vuelta</p>
+
+<div class="diagram">
+
+    <!-- Controller -->
+    <div class="box infra">
+        Controller<br><span style="font-size:0.8em">(Infraestructura)</span>
+        <div class="note">Bean gestionado por Spring</div>
+    </div>
+
+    <div class="arrow-down">⬇</div>
+
+    <!-- Puerto de entrada -->
+    <div class="box domain">
+        Puerto de entrada<br>(CreateHabitUseCase)<br>
+        <span style="font-size:0.8em">(Dominio)</span>
+        <div class="note">Es solo una interfaz — NO es un bean</div>
+        <div class="note">Su implementación (Servicio) SÍ es un bean</div>
+    </div>
+
+    <div class="arrow-down">⬇</div>
+
+    <!-- Servicio -->
+    <div class="box app">
+        Servicio<br><span style="font-size:0.8em">(Aplicación)</span>
+        <div class="note">Implementa el puerto de entrada — Bean</div>
+        <div class="note">Orquesta reglas de negocio puras</div>
+    </div>
+
+    <div class="arrow-down">⬇</div>
+
+    <!-- Puerto de salida + Adaptador -->
+    <div class="row">
+        <div class="box domain">
+            Puerto de salida<br>(HabitRepositoryPort)<br>
+            <span style="font-size:0.8em">(Dominio)</span>
+            <div class="note">Es solo una interfaz — NO es bean</div>
+            <div class="note">El adaptador SÍ es el bean que lo implementa</div>
+        </div>
+
+        <span class="arrow-right">➡</span>
+
+        <div class="box infra">
+            Adaptador JPA<br><span style="font-size:0.8em">(Infraestructura)</span>
+            <div class="note">Implementa el puerto de salida — Bean</div>
+            <div class="note">Usa JPA Repository y mappers</div>
+        </div>
+
+        <span class="arrow-down" style="position:absolute; left:71%; top:105%;">⬇</span>
+    </div>
+
+    <!-- BD -->
+    <div class="box infra" style="width:140px;">
+        <span class="sql-icon">🗄️<br>SQL</span>
+        <div class="note">Persistencia física</div>
+    </div>
+
+</div>
+
+<div class="explanation">
+    Y luego el camino se recorre en sentido inverso para construir la respuesta al cliente:<br><br>
+    <span class="highlight">
+    BD → Adaptador JPA → Puerto de salida → Servicio → Puerto de entrada → Controller → ResponseDTO
+    </span>
+</div>
+
+</body>
+</html>
